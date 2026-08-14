@@ -15,7 +15,7 @@ export async function GET() {
   try {
     const db=await getDb();
     let rows=await db.select().from(products).where(eq(products.published,true)).orderBy(asc(products.id));
-    if(rows.length===0){await db.insert(products).values(seed).onConflictDoNothing();rows=await db.select().from(products).where(eq(products.published,true)).orderBy(asc(products.id));}
+    if(rows.length===0){await db.insert(products).values(seed.map(({id:_,...product})=>product)).onConflictDoNothing();rows=await db.select().from(products).where(eq(products.published,true)).orderBy(asc(products.id));}
     return Response.json({products:rows},{headers:{"Cache-Control":"public, max-age=30, stale-while-revalidate=120"}});
   } catch { return Response.json({products:seed, fallback:true}); }
 }

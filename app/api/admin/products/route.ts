@@ -1,15 +1,15 @@
 import { asc } from "drizzle-orm";
 import { getDb } from "../../../../db";
 import { products } from "../../../../db/schema";
-import { getChatGPTUser } from "../../../chatgpt-auth";
+import { isAdmin, isSameOrigin } from "../../../admin-auth";
 
-const admins=new Set(["padbhog@gmail.com","adityavardhan394@gmail.com"]);
-async function authorized(){const user=await getChatGPTUser();return user&&admins.has(user.email.toLowerCase())?user:null;}
+async function authorized(){return isAdmin();}
 function clean(value:unknown){return typeof value==="string"?value.trim():"";}
 
 export async function GET(){if(!await authorized())return Response.json({error:"Unauthorized"},{status:401});const db=await getDb();const rows=await db.select().from(products).orderBy(asc(products.id));return Response.json({products:rows});}
 export async function POST(request:Request){
   if(!await authorized())return Response.json({error:"Unauthorized"},{status:401});
+  if(!await isSameOrigin(request))return Response.json({error:"Forbidden"},{status:403});
   const body=await request.json() as Record<string,unknown>;const name=clean(body.name),category=clean(body.category),description=clean(body.description),image=clean(body.image),tag=clean(body.tag)||"NEW",price=Number(body.price),stock=Number(body.stock);
   if(name.length<2)return Response.json({error:"Enter a product name."},{status:400});
   if(!["Jewellery","Beauty","Accessories"].includes(category))return Response.json({error:"Select a valid category."},{status:400});

@@ -7,7 +7,17 @@ This storefront is ready to connect to a GitHub repository and import into Verce
 1. Push this project to GitHub.
 2. In Vercel, select **Add New → Project** and import the repository.
 3. Keep the detected framework as **Next.js**.
-4. Deploy. No environment variables are required for the current WhatsApp ordering flow.
+4. Add the environment variables listed in `.env.example` for Production, Preview and Development.
+5. Deploy. The app creates the Neon `products` table automatically on its first database request.
+
+## Vercel environment variables
+
+- `DATABASE_URL`: Neon pooled PostgreSQL connection string.
+- `ADMIN_EMAIL`: private email used at `/admin/login`.
+- `ADMIN_PASSWORD`: unique password containing at least 12 characters.
+- `AUTH_SECRET`: random value containing at least 32 characters. Generate one with `openssl rand -base64 32`.
+
+Never commit real credentials to GitHub. After adding or changing variables in Vercel, redeploy the project.
 
 ## Ordering configuration
 
@@ -23,4 +33,4 @@ The browser creates a unique order reference and opens WhatsApp with the custome
 - Replace demonstration products and images with actual catalogue information.
 - Verify prices, stock, shipping and returns terms.
 - Add final Privacy, Terms, Shipping and Returns pages reviewed for the business.
-- For inventory reservation, admin management and persistent orders, connect a production database and server-side order API.
+- Test the admin login, catalogue updates and WhatsApp order flow on the production domain.

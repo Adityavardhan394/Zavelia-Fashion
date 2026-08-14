@@ -1,0 +1,2 @@
+import { createAdminSession, credentialsMatch, isSameOrigin } from "../../../admin-auth";
+export async function POST(request:Request){if(!await isSameOrigin(request))return new Response("Forbidden",{status:403});const form=await request.formData();if(!credentialsMatch(String(form.get("email")??""),String(form.get("password")??"")))return Response.redirect(new URL("/admin/login?error=1",request.url),303);await createAdminSession();return Response.redirect(new URL("/admin",request.url),303)}
